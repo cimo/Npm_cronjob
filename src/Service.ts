@@ -26,10 +26,22 @@ const parseField = (field: string, max: number): number[] => {
             const fieldSubSplit = currentField.split("/");
             const base = fieldSubSplit[0];
             const step = parseInt(fieldSubSplit[1]);
-            const start = base === "*" ? 0 : parseInt(base);
+            let start = 0;
+            let end = max;
 
-            for (let b = start; b <= max; b += step) {
-                resultList.push(b);
+            if (base.includes("-")) {
+                const baseSplit = base.split("-");
+
+                start = parseInt(baseSplit[0]);
+                end = parseInt(baseSplit[1]);
+            } else if (base !== "*") {
+                start = parseInt(base);
+            }
+
+            if (step > 0) {
+                for (let b = start; b <= end; b += step) {
+                    resultList.push(b);
+                }
             }
         } else if (currentField.includes("-")) {
             const fieldSubSplit = currentField.split("-");
@@ -70,12 +82,20 @@ const matchTime = (schedule: string, currentDate: Date): boolean => {
     const monthList = parseField(monthStr, 12);
     const weekList = parseField(weekStr, 6);
 
+    const isDay = dayList.includes(currentDate.getDate());
+    const isWeek = weekList.includes(currentDate.getDay()) || (currentDate.getDay() === 0 && weekList.includes(7));
+
+    let isDayWeek = isDay && isWeek;
+
+    if (!dayStr.startsWith("*") && !weekStr.startsWith("*")) {
+        isDayWeek = isDay || isWeek;
+    }
+
     return (
         minList.includes(currentDate.getMinutes()) &&
         hourList.includes(currentDate.getHours()) &&
-        dayList.includes(currentDate.getDate()) &&
         monthList.includes(currentDate.getMonth() + 1) &&
-        weekList.includes(currentDate.getDay())
+        isDayWeek
     );
 };
 

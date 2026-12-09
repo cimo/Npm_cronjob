@@ -26,7 +26,7 @@ Writed with native Typescript code and no dependencies are used.
 ```
 ...
 
-import { Cc } from "@cimo/cronjob/dist/src/Main";
+import { Cc } from "@cimo/cronjob/dist/src/Main.js";
 
 ...
 
